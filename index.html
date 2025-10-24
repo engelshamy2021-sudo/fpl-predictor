@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ahmed Elshamy's FPL Predictor (v12.0)</title>
+    <title>FPL Oracle</title>
     
     <meta name="theme-color" content="#1a1a2e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Elshamy FPL">
+    <meta name="apple-mobile-web-app-title" content="FPL Oracle">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,13 +18,13 @@
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a1a2e'/%3E%3Cpath d='M50 20 L75 45 L60 45 L60 80 L40 80 L40 45 L25 45 Z' fill='%2300ff85'/%3E%3C/svg%3E">
 
     <link rel="manifest" href="data:application/json,{
-        &quot;name&quot;: &quot;Ahmed Elshamy's FPL Predictor&quot;,
-        &quot;short_name&quot;: &quot;Elshamy FPL&quot;,
+        &quot;name&quot;: &quot;FPL Oracle - Fantasy Predictor&quot;,
+        &quot;short_name&quot;: &quot;FPL Oracle&quot;,
         &quot;start_url&quot;: &quot;.&quot;,
         &quot;display&quot;: &quot;standalone&quot;,
         &quot;background_color&quot;: &quot;#121212&quot;,
         &quot;theme_color&quot;: &quot;#1a1a2e&quot;,
-        &quot;description&quot;: &quot;FPL Scout by Ahmed Elshamy&quot;,
+        &quot;description&quot;: &quot;Expert FPL Predictions and Tools&quot;,
         &quot;icons&quot;: [
             { &quot;src&quot;: &quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a1a2e'/%3E%3Cpath d='M50 20 L75 45 L60 45 L60 80 L40 80 L40 45 L25 45 Z' fill='%2300ff85'/%3E%3C/svg%3E&quot;, &quot;sizes&quot;: &quot;192x192&quot;, &quot;type&quot;: &quot;image/svg+xml&quot; },
             { &quot;src&quot;: &quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a1a2e'/%3E%3Cpath d='M50 20 L75 45 L60 45 L60 80 L40 80 L40 45 L25 45 Z' fill='%2300ff85'/%3E%3C/svg%3E&quot;, &quot;sizes&quot;: &quot;512x512&quot;, &quot;type&quot;: &quot;image/svg+xml&quot; }
@@ -38,401 +38,1006 @@
             --surface-color: #1e1e1e;
             --text-color: #e0e0e0;
             --header-color: #1a1a2e;
+            --border-color: #444;
+            --green-fdr: #01a75f;
+            --red-fdr: #e90052;
+            --grey-fdr: #555;
+            --blue-bonus: #007bff;
+            --error-color: #ff4d4d;
         }
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-        body { 
-            font-family: 'Tajawal', sans-serif; 
-            background-color: var(--background-color); 
-            color: var(--text-color); 
-            margin: 0; 
-            padding: 20px; 
-        }
-        .container { 
-            max-width: 600px; 
-            margin: 20px auto; 
-            background-color: var(--surface-color); 
-            border-radius: 12px; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.4); 
-            border: 2px solid var(--primary-color); 
-            overflow: hidden; 
-        }
-        .header { 
-            background-color: var(--header-color); 
-            color: var(--primary-color); 
-            padding: 25px; 
-            text-align: center; 
-            border-bottom: 2px solid var(--primary-color); 
-        }
-        .header h1 { margin: 0; font-size: 26px; font-weight: 700; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--background-color); color: var(--text-color); margin: 0; padding: 0; font-size: 16px; line-height: 1.6; }
+        .app-wrapper { max-width: 600px; margin: 20px auto; }
+        .container { background-color: var(--surface-color); border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); border: 2px solid var(--primary-color); overflow: hidden; }
+        .header { background-color: var(--header-color); color: var(--primary-color); padding: 15px 20px; text-align: center; border-bottom: 2px solid var(--primary-color); position: relative; }
+        .header h1 { margin: 0; font-size: 28px; font-weight: 700; }
         .header p { color: #aaa; margin: 5px 0 0 0; font-size: 14px; }
-        .content { padding: 30px; }
-        
-        .scout-container { 
-            background-color: #2a2a2a; 
-            border: 1px solid #333; 
-            border-radius: 8px; 
-            padding: 20px; 
-            margin-bottom: 30px; 
-            display: none; 
-        }
-        .scout-container h2 { 
-            margin: 0 0 15px 0; 
-            text-align: center; 
-            color: var(--primary-color); 
-            font-size: 20px; 
-            border-bottom: 2px solid var(--primary-color); 
-            padding-bottom: 10px; 
-        }
-        .scout-list { list-style-type: none; padding: 0; margin: 0 0 20px 0; }
-        .scout-list h3 { font-size: 16px; color: #ccc; margin: 0 0 10px 0; }
-        .scout-list li { 
-            font-size: 16px; 
-            padding: 10px; 
-            border-bottom: 1px solid #444; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            transition: background-color 0.2s; 
-        }
-        .scout-list li:hover { background-color: #333; }
-        .scout-list li:last-child { border-bottom: none; }
-        .scout-list li strong { 
-            color: var(--background-color); 
-            font-size: 18px; 
-            background-color: var(--primary-color); 
-            padding: 4px 8px; 
-            border-radius: 5px; 
-            font-weight: 700; 
-        }
 
-        .label { font-size: 16px; font-weight: bold; margin-bottom: 10px; color: #ccc; }
-        select { 
-            width: 100%; 
-            padding: 12px; 
-            font-size: 16px; 
-            border-radius: 8px; 
-            border: 2px solid #555; 
-            background-color: #333; 
-            color: var(--text-color); 
-            box-sizing: border-box; 
-            font-family: 'Tajawal', sans-serif;
+        .lang-switch { position: absolute; top: 10px; left: 10px; z-index: 10; }
+        .lang-btn { background: none; border: 1px solid #555; color: #aaa; padding: 3px 6px; font-size: 10px; border-radius: 4px; cursor: pointer; margin: 0 2px; }
+        .lang-btn.active { border-color: var(--primary-color); color: var(--primary-color); font-weight: bold; }
+
+        .nav-tabs { display: flex; background-color: #2a2a2a; border-bottom: 1px solid var(--border-color); }
+        .tab-link { flex: 1; padding: 15px 5px; text-align: center; font-size: 13px; font-weight: 700; color: #aaa; background: none; border: none; cursor: pointer; border-bottom: 3px solid transparent; transition: color 0.2s, border-bottom 0.2s, opacity 0.2s; white-space: nowrap; }
+        .tab-link:hover:not(:disabled) { color: #fff; }
+        .tab-link.active { color: var(--primary-color); border-bottom: 3px solid var(--primary-color); }
+        .tab-link:disabled { color: #555; cursor: not-allowed; opacity: 0.6; }
+        .tab-link span { margin-left: 5px; font-size: 1.2em; vertical-align: middle;}
+
+        .content { padding: 25px; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.4s ease-out; }
+        .page h2 { font-size: 20px; color: var(--primary-color); margin-bottom: 15px; margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;}
+        .page-subtitle { color:#aaa; font-size: 14px; margin-bottom: 20px; }
+
+        #loading-container { padding: 40px 20px; text-align: center; display: block; }
+        #loading-spinner {
+            border: 4px solid #333;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
         }
-        select:focus { border-color: var(--primary-color); outline: none; }
-        #loading-message { text-align: center; font-weight: bold; color: #ccc; padding: 20px 0; display: block; }
-        
-        .card { 
-            display: none; 
-            position: fixed; 
-            top: 50%; 
-            left: 50%; 
-            transform: translate(-50%, -50%); 
-            width: 90%; 
-            max-width: 500px; 
-            z-index: 1001; 
-            background: var(--surface-color); 
-            border-radius: 8px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
-            max-height: 80vh; 
-            overflow-y: auto; 
-            padding: 20px; 
-            box-sizing: border-box; 
-            border: 2px solid var(--primary-color); 
-            animation: fadeIn 0.3s ease-out; 
-        }
-        #modal-overlay { 
-            display: none; 
-            position: fixed; 
-            top: 0; 
-            left: 0; 
-            width: 100%; 
-            height: 100%; 
-            background-color: rgba(0,0,0,0.7); 
-            z-index: 1000; 
-            animation: fadeIn 0.3s; 
-        }
+        #loading-status { font-weight: bold; color: #ccc; margin-bottom: 15px; font-size: 14px; min-height: 1.5em; }
+        #fpl-tip { font-size: 14px; color: #aaa; min-height: 40px; transition: opacity 0.5s ease-in-out; padding: 0 10px; }
+        #error-message-container { color: var(--error-color); font-weight: bold; margin-top: 15px; display: none; padding: 15px; background-color: rgba(255, 77, 77, 0.1); border: 1px solid var(--error-color); border-radius: 8px;}
+        #error-message-detail { font-size: 12px; color: #ff8a8a; margin-top: 5px; word-break: break-word; }
+
+        .hidden { display: none !important; }
+        #main-content { display: none; /* Hide main content initially */}
+
+        /* Scout Page Styles */
+        .scout-container { background-color: #2a2a2a; border: 1px solid #333; border-radius: 8px; padding: 20px; margin-bottom: 30px; }
+        .scout-list { list-style-type: none; padding: 0; margin: 0 0 20px 0; }
+        .scout-list h3 { font-size: 16px; color: #ccc; margin: 0 0 10px 0; display: flex; align-items: center; }
+        .scout-list h3 span { margin-left: 8px; font-size: 1.2em; }
+        .scout-list li { font-size: 15px; padding: 10px; border-bottom: 1px solid #444; display: flex; justify-content: space-between; align-items: center; }
+        .scout-list li:last-child { border-bottom: none; }
+        .scout-list li strong { color: var(--background-color); font-size: 16px; background-color: var(--primary-color); padding: 3px 7px; border-radius: 5px; font-weight: 700; }
+
+        .label { font-size: 15px; font-weight: bold; margin-bottom: 10px; color: #ccc; display: block; }
+        select, input[type="number"] { width: 100%; padding: 12px; font-size: 16px; border-radius: 8px; border: 2px solid #555; background-color: #333; color: var(--text-color); box-sizing: border-box; font-family: 'Tajawal', sans-serif; appearance: none; }
+        select:focus, input[type="number"]:focus { border-color: var(--primary-color); outline: none; }
+
+        /* My Team Page Styles */
+        .team-input-group { display: flex; margin-bottom: 20px; }
+        #team-id-input { border-radius: 0 8px 8px 0; }
+        #fetch-team-btn { padding: 12px 20px; background: var(--primary-color); color: var(--background-color); border: none; font-size: 16px; font-weight: 700; cursor: pointer; border-radius: 8px 0 0 8px; transition: background-color 0.2s; }
+        #my-team-results table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        #my-team-results th, #my-team-results td { padding: 10px 8px; border-bottom: 1px solid var(--border-color); text-align: right; font-size: 14px; }
+        #my-team-results th { font-size: 12px; color: #aaa; }
+        .weakest-link { background-color: rgba(233, 0, 82, 0.3); }
+        #team-summary { background: #2a2a2a; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center; border: 1px solid #333; }
+        #team-summary h3 { margin: 0 0 5px 0; font-size: 18px; color: var(--primary-color); }
+        #team-summary p { margin: 0; font-size: 14px; color: #aaa; }
+        #team-summary strong { color: var(--text-color); background: none; padding: 0;}
+
+        /* FDR Page Styles */
+        #fdr-container { overflow-x: auto; margin-top: 15px;}
+        #fdr-table { width: 100%; min-width: 500px; border-collapse: collapse; table-layout: fixed; }
+        #fdr-table th, #fdr-table td { border: 1px solid var(--border-color); padding: 8px 5px; text-align: center; font-size: 12px; }
+        #fdr-table th { background: #333; font-weight: 700; }
+        .fdr-1, .fdr-2 { background-color: var(--green-fdr); color: #fff; font-weight: 700; }
+        .fdr-3 { background-color: var(--grey-fdr); color: #fff; }
+        .fdr-4, .fdr-5 { background-color: var(--red-fdr); color: #fff; font-weight: 700; }
+
+        /* Market Page Styles */
+        .market-lists { display: grid; grid-template-columns: 1fr; gap: 30px; margin-top: 15px;}
+        .market-list h3 { margin: 0 0 10px 0; font-size: 18px; border-bottom: 2px solid var(--primary-color); padding-bottom: 5px; display: flex; align-items: center;}
+        .market-list h3.fallers { border-color: var(--red-fdr); }
+        .market-list h3 span { margin-left: 8px; font-size: 1.2em; }
+        .market-list ul { list-style: none; padding: 0; margin: 0; }
+        .market-list li { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        .market-list li:last-child { border-bottom: none; }
+        .market-list li span { font-size: 14px; color: #aaa; }
+
+        /* Modal Styles */
+        .card { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 500px; z-index: 1001; background: var(--surface-color); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-height: 80vh; overflow-y: auto; padding: 20px; box-sizing: border-box; border: 2px solid var(--primary-color); animation: scaleIn 0.3s ease-out; }
+        #modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); z-index: 1000; animation: fadeIn 0.3s; }
         .card-header { display: flex; align-items: center; border-bottom: 2px solid #444; padding-bottom: 15px; margin-bottom: 15px; }
         .card-header h2 { margin: 0; font-size: 20px; color: var(--text-color); }
         .score { font-size: 48px; font-weight: 700; color: var(--primary-color); margin-right: 20px; line-height: 1; }
-        .close-button { 
-            position: absolute; 
-            top: 10px; 
-            left: 15px; 
-            font-size: 28px; 
-            font-weight: bold; 
-            color: #aaa; 
-            background: none; 
-            border: none; 
-            cursor: pointer; 
-        }
+        .close-button { position: absolute; top: 10px; left: 15px; font-size: 28px; font-weight: bold; color: #aaa; background: none; border: none; cursor: pointer; }
         .factors h3 { font-size: 16px; color: #ccc; border-bottom: 1px solid #444; padding-bottom: 5px; margin-top: 0; }
         .factor-list { list-style-type: none; padding: 0; margin: 0; }
         .factor-list li { position: relative; padding-right: 25px; margin-bottom: 10px; font-size: 14px; }
         .factor-list li.positive::before { content: '✓'; color: #28a745; font-weight: bold; position: absolute; right: 0; top: 0; }
         .factor-list li.negative::before { content: '✗'; color: #dc3545; font-weight: bold; position: absolute; right: 0; top: 0; }
-        .factor-list li.bonus::before { content: '★'; color: #007bff; font-weight: bold; position: absolute; right: 0; top: 0; }
+        .factor-list li.bonus::before { content: '★'; color: var(--blue-bonus); font-weight: bold; position: absolute; right: 0; top: 0; }
         .factor-list li.neutral::before { content: '•'; color: #aaa; font-weight: bold; position: absolute; right: 0; top: 0; }
-        
+
         .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+        .footer a { color: #888; text-decoration: none; border: 1px solid #555; padding: 3px 6px; border-radius: 4px; transition: color 0.2s, border-color 0.2s; }
+        .footer a:hover { color: #aaa; border-color: #777; }
 
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes scaleIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
     <div id="modal-overlay"></div>
-    <div class="container">
-        <div class="header">
-            <h1>Ahmed Elshamy's FPL Predictor</h1>
-            <p>v12.0 (Professional Edition)</p>
-        </div>
-        <div class="content">
-
-            <div id="loading-message">
-                <p>...جاري تحميل البيانات...</p>
+    <div class="app-wrapper">
+        <div class="container">
+            <div class="header">
+                 <div class="lang-switch">
+                    <button class="lang-btn" id="lang-en" onclick="setLanguage('en')">EN</button>
+                    <button class="lang-btn active" id="lang-ar" onclick="setLanguage('ar')">AR</button>
+                </div>
+                <h1 data-translate="app_title">FPL Oracle</h1>
+                <p data-translate="app_subtitle">Expert Predictions & Tools</p>
             </div>
 
-            <div class="scout-container" id="scout-container">
-                <h2>📋 قائمة الكشّاف (أفضل اللاعبين E-Score)</h2>
-                <div class="scout-list" id="top-gk-list"><h3>🧤 أفضل 2 حراس مرمى</h3></div>
-                <div class="scout-list" id="top-def-list"><h3>🛡️ أفضل 5 مدافعين</h3></div>
-                <div class="scout-list" id="top-mid-list"><h3> midfielders أفضل 5 لاعبي وسط</h3></div>
-                <div class="scout-list" id="top-fwd-list"><h3>⚡ أفضل 3 مهاجمين</h3></div>
-            </div>
+            <nav class="nav-tabs" id="main-tabs">
+                <button class="tab-link active" onclick="showPage('scout-page')" id="nav-scout" disabled><span>🔭</span><span data-translate="tab_scout">الكشّاف</span></button>
+                <button class="tab-link" onclick="showPage('my-team-page')" id="nav-my-team" disabled><span>👕</span><span data-translate="tab_my_team">فريقي</span></button>
+                <button class="tab-link" onclick="showPage('fdr-page')" id="nav-fdr" disabled><span>🗓️</span><span data-translate="tab_fixtures">الماتشات</span></button>
+                <button class="tab-link" onclick="showPage('market-page')" id="nav-market" disabled><span>📈</span><span data-translate="tab_market">السوق</span></button>
+            </nav>
 
-            <label for="player-select" id="select-label" style="display:none;">أو ابحث عن أي لاعب:</label>
-            <select id="player-select" onchange="showPrediction()" style="display:none;">
-                <option value="">-- اختار اسم اللاعب --</option>
-            </select>
-            
-            <div id="result">
-                <div class="card" id="prediction-card">
-                    <button class="close-button" onclick="closeModal()">&times;</button>
-                    <div class="card-header">
-                        <span id="player-score" class="score">0.0</span>
-                        <h2 id="player-name"></h2>
-                    </div>
-                    <div class="factors">
-                        <h3 id="fixture-title"></h3>
-                        <ul id="factor-list" class="factor-list"></ul>
+            <div class="content">
+                <div id="loading-container">
+                    <div id="loading-spinner"></div>
+                    <p id="loading-status" data-translate="loading_status_initial">...جاري تحميل البيانات...</p>
+                    <p id="fpl-tip">💡</p>
+                    <div id="error-message-container">
+                         <p id="error-message-title" data-translate="loading_error"></p>
+                         <p id="error-message-detail"></p>
                     </div>
                 </div>
+
+                <div id="main-content" class="hidden">
+
+                    <div class="page" id="scout-page">
+                         <div class="scout-container">
+                             <h2 data-translate="scout_title">📋 قائمة الكشّاف (<span class="current-gw"></span>)</h2>
+                            <div class="scout-list" id="top-gk-list"><h3 data-translate="scout_gk">🧤 أفضل 2 حراس مرمى</h3></div>
+                            <div class="scout-list" id="top-def-list"><h3 data-translate="scout_def">🛡️ أفضل 5 مدافعين</h3></div>
+                            <div class="scout-list" id="top-mid-list"><h3 data-translate="scout_mid"> midfielders أفضل 5 لاعبي وسط</h3></div>
+                            <div class="scout-list" id="top-fwd-list"><h3 data-translate="scout_fwd">⚡ أفضل 3 مهاجمين</h3></div>
+                        </div>
+                        <label for="player-select" id="select-label" data-translate="search_label">أو ابحث عن أي لاعب:</label>
+                        <select id="player-select" onchange="showPrediction()">
+                            <option value="" data-translate="search_option_default">-- اختار اسم اللاعب --</option>
+                        </select>
+                    </div>
+
+                    <div class="page" id="my-team-page">
+                        <h2 data-translate="my_team_title">👕 المدرب الشخصي: تحليل فريقي</h2>
+                        <p class="page-subtitle current-gw"></p>
+                        <div class="team-input-group">
+                            <button id="fetch-team-btn" data-translate="my_team_button">تحليل</button>
+                            <input type="number" id="team-id-input" data-translate-placeholder="my_team_input_placeholder" placeholder="أدخل رقم فريقك (Team ID)">
+                        </div>
+                        <div id="my-team-results"></div>
+                    </div>
+
+                    <div class="page" id="fdr-page">
+                        <h2 data-translate="fdr_title">🗓️ المخطط الاستراتيجي (<span id="fdr-gw-start"></span> - <span id="fdr-gw-end"></span>)</h2>
+                        <div id="fdr-container" style="overflow-x:auto;">
+                            <table id="fdr-table">
+                                <thead><tr id="fdr-header-row"><th data-translate="fdr_team">الفريق</th></tr></thead>
+                                <tbody id="fdr-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="page" id="market-page">
+                        <h2 data-translate="market_title">📈 مؤشر السوق (تغير الأسعار)</h2>
+                         <p class="page-subtitle current-gw" data-translate="market_subtitle"></p>
+                        <div class="market-lists">
+                            <div class="market-list" id="market-risers">
+                                <h3 style="color: var(--green-fdr);"><span>⬆️</span><span data-translate="market_risers"> الأكثر شراءً (قد يزيد سعرهم)</span></h3>
+                                <ul id="risers-list"></ul>
+                            </div>
+                            <div class="market-list" id="market-fallers">
+                                <h3 class="fallers" style="color: var(--red-fdr);"><span>⬇️</span><span data-translate="market_fallers"> الأكثر مبيعاً (قد يقل سعرهم)</span></h3>
+                                <ul id="fallers-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="result">
+                    <div class="card" id="prediction-card"></div>
+                </div>
+            </div>
+             <div class="footer">
+                <p><a href="#" onclick="clearCacheAndReload(); return false;" data-translate="clear_cache">مسح الذاكرة المؤقتة</a></p>
+                <p>&copy; 2025 - FPL Oracle</p>
             </div>
         </div>
-        <div class="footer">
-            <p>&copy; 2025 - Developed for Ahmed Elshamy</p>
-        </div>
     </div>
-    
-    <script>
-        // --- كود v12.0 الكامل (هو نفس كود v11.0 المستقر) ---
-        const CACHE_KEY = 'fpl_predictor_cache_v11'; // اسم الكاش القديم عشان ميحملش تاني
-        const CACHE_DURATION = 6 * 60 * 60 * 1000; // 6 ساعات
+  
+  <script>
+        // --- v20.0 Final JavaScript (Direct Hosting - No Proxy) ---
+        const CACHE_KEY = 'fpl_predictor_cache_v20'; // Updated Cache Key
+        const LANG_KEY = 'fpl_oracle_lang_v20';
+        const TEAM_ID_KEY = 'fplTeamId_v20';
+        const CACHE_DURATION = 6 * 60 * 60 * 1000; // 6 hours
 
-        const predictions = {};
-        const teamMap = {};
-        const proxyUrl = 'https://api.allorigins.win/raw?url=';
+        // --- Translations ---
+        const translations = {
+            en: { // English Translations...
+                app_title: "FPL Oracle", app_subtitle: "Expert Predictions & Tools", tab_scout: "Scout", tab_my_team: "My Team", tab_fixtures: "Fixtures", tab_market: "Market", loading_status_initial: "...Initializing...", loading_status_cache: "...Loading from Cache (Instant)...", loading_status_fetch_bootstrap: "...Fetching Player Data (1/2)...", loading_status_fetch_fixtures: "...Fetching Fixtures (2/2)...", loading_status_processing: "...Calculating E-Scores & Preparing Data...", loading_status_error: "!!! Data Load Failed !!!", error_generic_detail: "Please check your internet connection and try reloading the page.", error_timeout_detail: "Request timed out (25s). The FPL API might be busy/down. Please try again later.", error_cors_detail: "Error: Could not fetch data directly. This usually happens when running the file locally due to browser security (CORS). Please upload the file to a web host (like GitHub Pages) to fix this.", fpl_tip_default: "💡 Analyzing FPL data...", /* Rest of EN translations */
+                tip_1: "Don't take hits unless absolutely necessary!", tip_2: "Consider your Vice-Captain carefully.", tip_3: "Use your Wildcard to fix major mistakes.", tip_4: "Save your Triple Captain for a Double Gameweek.", tip_5: "Check injury news before the deadline.", tip_6: "Patience with a player in-form can pay off.", tip_7: "Set-piece takers are FPL gold.", tip_8: "Check the FDR before making transfers.", tip_9: "Avoid early transfers to dodge surprise injuries.", tip_10: "Attacking defenders can be a great source of points.", scout_title: "📋 Scout List (GW<span class='current-gw'></span>)", scout_gk: "🧤 Top 2 Goalkeepers", scout_def: "🛡️ Top 5 Defenders", scout_mid: " midfielders Top 5 Midfielders", scout_fwd: "⚡ Top 3 Forwards", search_label: "Or search for any player:", search_option_default: "-- Select Player --", my_team_title: "👕 Personal Coach: My Team Analysis", my_team_button: "Analyze", my_team_input_placeholder: "Enter Your Team ID", my_team_loading: "<p>...Loading your team...</p>", my_team_error_no_id: '<p style="color:var(--red-fdr);">Please enter your Team ID.</p>', my_team_error_fetch: "Could not fetch team picks for GW{gw}. Make sure the GW has started or the ID is correct.", my_team_error_not_found: "Team not found", my_team_table_header_player: "Player", my_team_table_header_opponent: "Opponent", my_team_table_header_escore: "E-Score", my_team_bench_header: "--- Substitutes ---", my_team_summary_total: "Total Expected Points:", my_team_summary_weakest: "Weakest Link (Lowest in XI):", fdr_title: "🗓️ Fixture Planner (<span id='fdr-gw-start'></span> - <span id='fdr-gw-end'></span>)", fdr_team: "Team", market_title: "📈 Market Trends (Price Changes)", market_subtitle: "Transfers data for this Gameweek", market_risers: " Most Bought (Likely Risers)", market_fallers: " Most Sold (Likely Fallers)", modal_fixture_title: "Next Match:", modal_difficulty: "Difficulty", modal_expert_bonuses: "--- Expert Bonuses ---", factor_fpl_official: "Official FPL Projection:", factor_form: "Current Form:", factor_ppg: "Season Avg Pts:", factor_price: "Price:", bonus_penalty: "Primary Penalty Taker (+1.0)", bonus_direct_fk: "Primary Direct FK Taker (+0.5)", bonus_corners: "Primary Corner Taker (+0.3)", bonus_easy_fixture: "Easy Fixture (+0.5)", bonus_hard_fixture: "Hard Fixture (-0.5)", clear_cache: "Clear Cache & Reload", cache_cleared_message: "Cache cleared. Data will be reloaded from the internet.", million_short: 'm', million: 'million', '(H)': '(H)', '(A)': '(A)', no_data: 'No data available', error: 'Error'
+            },
+            ar: { // Arabic Translations...
+                app_title: "FPL Oracle", app_subtitle: "توقعات وأدوات الخبراء", tab_scout: "الكشّاف", tab_my_team: "فريقي", tab_fixtures: "الماتشات", tab_market: "السوق", loading_status_initial: "...تهيئة البرنامج...", loading_status_cache: "...جاري التحميل من الذاكرة المؤقتة (فوري)...", loading_status_fetch_bootstrap: "...جاري تحميل بيانات اللاعبين (1/2)...", loading_status_fetch_fixtures: "...جاري تحميل الماتشات (2/2)...", loading_status_processing: "...جاري حساب E-Score وتحضير البيانات...", loading_status_error: "!!! فشل تحميل البيانات !!!", error_generic_detail: "الرجاء التأكد من اتصالك بالإنترنت وإعادة تحميل الصفحة.", error_timeout_detail: "انتهت مهلة الطلب (25 ثانية). قد يكون سيرفر FPL مشغولاً أو غير متاح. الرجاء المحاولة مرة أخرى لاحقاً.", error_cors_detail: "خطأ: تعذر جلب البيانات مباشرة. يحدث هذا عادة عند تشغيل الملف محلياً بسبب قيود أمان المتصفح (CORS). الرجاء رفع الملف على استضافة ويب (مثل GitHub Pages) لحل المشكلة.", fpl_tip_default: "💡 تحليل بيانات الفانتازي...", tip_1: "لا تأخذ نقاط سالب إلا للضرورة القصوى!", tip_2: "فكر في الكابتن البديل (Vice-Captain) بعناية.", tip_3: "استغل الوايلد كارد لتصحيح الأخطاء الكبيرة.", tip_4: "لا تنس تفعيل الرقاقة الثلاثية (Triple Captain) في جولة مزدوجة.", tip_5: "تابع أخبار الإصابات والمؤتمرات الصحفية قبل الديدلاين.", tip_6: "الصبر على لاعب الفورمة قد يؤتي ثماره.", tip_7: "لاعبو الكرات الثابتة كنز في الفانتازي.", tip_8: "راقب جدول المباريات (FDR) قبل إجراء التغييرات.", tip_9: "لا تقم بتغييرات مبكرة جداً لتجنب الإصابات المفاجئة.", tip_10: "المدافعون المتقدمون يمكن أن يكونوا مصدراً للنقاط.", scout_title: "📋 قائمة الكشّاف (<span class='current-gw'></span>)", scout_gk: "🧤 أفضل 2 حراس مرمى", scout_def: "🛡️ أفضل 5 مدافعين", scout_mid: " midfielders أفضل 5 لاعبي وسط", scout_fwd: "⚡ أفضل 3 مهاجمين", search_label: "أو ابحث عن أي لاعب:", search_option_default: "-- اختار اسم اللاعب --", my_team_title: "👕 المدرب الشخصي: تحليل فريقي", my_team_button: "تحليل", my_team_input_placeholder: "أدخل رقم فريقك (Team ID)", my_team_loading: "<p>...جاري تحميل فريقك...</p>", my_team_error_no_id: '<p style="color:var(--red-fdr);">الرجاء إدخال رقم الفريق.</p>', my_team_error_fetch: "لا يمكن جلب تشكيلة GW{gw}. تأكد أن الجولة بدأت أو الرقم صحيح.", my_team_error_not_found: "لا يمكن العثور على الفريق", my_team_table_header_player: "اللاعب", my_team_table_header_opponent: "الخصم", my_team_table_header_escore: "E-Score", my_team_bench_header: "--- دكة الاحتياطي ---", my_team_summary_total: "إجمالي النقاط المتوقعة:", my_team_summary_weakest: "أضعف حلقة (الأقل توقعاً في الأساسيين):", fdr_title: "🗓️ المخطط الاستراتيجي (<span id='fdr-gw-start'></span> - <span id='fdr-gw-end'></span>)", fdr_team: "الفريق", market_title: "📈 مؤشر السوق (تغير الأسعار)", market_subtitle: "بيانات الانتقالات لهذه الجولة", market_risers: " الأكثر شراءً (قد يزيد سعرهم)", market_fallers: " الأكثر مبيعاً (قد يقل سعرهم)", modal_fixture_title: "الماتش القادم:", modal_difficulty: "صعوبة", modal_expert_bonuses: "--- مكافآت الخبير ---", factor_fpl_official: "توقع FPL الرسمي:", factor_form: "الفورمة الحالية:", factor_ppg: "متوسط نقاط الموسم:", factor_price: "السعر:", bonus_penalty: "منفذ ضربات الجزاء الأول (+1.0)", bonus_direct_fk: "منفذ الضربات الحرة المباشرة (+0.5)", bonus_corners: "منفذ الركنيات (+0.3)", bonus_easy_fixture: "مباراة سهلة (+0.5)", bonus_hard_fixture: "مباراة صعبة (-0.5)", clear_cache: "مسح الذاكرة المؤقتة", cache_cleared_message: "تم مسح الذاكرة المؤقتة. سيتم إعادة تحميل البيانات.", million_short: 'م', million: 'مليون', '(H)': '(د)', '(A)': '(خ)', no_data: 'لا توجد بيانات متاحة', error: 'خطأ'
+            }
+        };
+        let currentLang = 'ar';
+
+        const globalData = {
+            predictions: {}, teamMap: {}, playerMap: {}, nextGameweekId: 0, tipInterval: null, bootstrapData: null, fixturesData: null,
+            dataLoadState: 'initial' // 'initial', 'loading', 'loaded', 'error'
+        };
+
+        // --- FPL API Endpoints (Direct) ---
+        // IMPORTANT: These direct URLs might cause CORS errors when run locally (file://).
+        // They are intended to work when hosted on a server (e.g., GitHub Pages).
         const bootstrapUrl = 'https://fantasy.premierleague.com/api/bootstrap-static/';
-        const fixturesUrl = 'https://fantasy.premierleague.com/api/fixtures/?gameweek=';
+        const allFixturesUrl = 'https://fantasy.premierleague.com/api/fixtures/';
+        const myTeamPicksUrl = (teamId, gw) => `https://fantasy.premierleague.com/api/entry/${teamId}/event/${gw}/picks/`;
+        const myTeamEntryUrl = (teamId) => `https://fantasy.premierleague.com/api/entry/${teamId}/`;
 
+         // --- Fetch with Timeout Function (No Proxy Needed Now) ---
+        async function fetchWithTimeout(url, timeout = 25000) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => {
+                console.warn(`Request timed out: ${url}`);
+                controller.abort();
+            }, timeout);
+
+            try {
+                // Fetch directly without proxy
+                const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    let errorDetail = response.statusText;
+                    // Check for potential CORS error (often results in status 0 or opaque response)
+                    if (response.status === 0 || response.type === 'opaque') {
+                        throw new Error(translations[currentLang]?.error_cors_detail || "CORS Error: Cannot fetch directly. Upload to a web host.");
+                    }
+                    try {
+                        const errorJson = await response.clone().json();
+                        if (errorJson && errorJson.detail) errorDetail = errorJson.detail;
+                    } catch(e) {/* Ignore */}
+                    throw new Error(`API Error ${response.status}: ${errorDetail}`);
+                }
+
+                const contentType = response.headers.get("content-type");
+                // Expect application/json from FPL API
+                if (!contentType || !contentType.includes("application/json")) {
+                     const errorText = await response.text();
+                     console.error("Non-JSON Response Error:", url, contentType, errorText.substring(0, 200));
+                    throw new Error("Invalid response received (non-JSON).");
+                }
+
+                 const responseClone = response.clone();
+                 const bodyText = await responseClone.text();
+                 if (!bodyText) {
+                     console.error("Empty response received:", url);
+                     throw new Error("Empty response received from FPL API.");
+                 }
+
+                return response; // Return the response to be parsed later
+            } catch (error) {
+                clearTimeout(timeoutId);
+                if (error.name === 'AbortError') {
+                    throw new Error(translations[currentLang]?.loading_timeout || "Request timed out.");
+                }
+                // Check if it's likely a CORS error when running locally
+                if ((error.message.includes("Failed to fetch") || error.message.includes("NetworkError")) && window.location.protocol === 'file:') {
+                     throw new Error(translations[currentLang]?.error_cors_detail || "CORS Error: Cannot fetch directly from local file. Upload to a web host.");
+                 }
+
+                console.error("Fetch Error Details:", error);
+                throw new Error(error.message || translations[currentLang]?.loading_error_detail || "Fetch failed.");
+            }
+        }
+
+        // --- Initialization ---
         window.onload = async function() {
-            const loading = document.getElementById('loading-message');
+            currentLang = localStorage.getItem(LANG_KEY) || 'ar';
+            applyLanguage();
+
+            setupTabs();
+            disableTabs(true);
+            startLoadingTips();
+
+            const loadingContainer = document.getElementById('loading-container');
+            const mainContent = document.getElementById('main-content');
+            const errorContainer = document.getElementById('error-message-container');
+            if (!loadingContainer || !mainContent || !errorContainer) {
+                console.error("Critical HTML elements missing!");
+                document.body.innerHTML = "Error: App structure broken.";
+                return;
+            }
+            errorContainer.style.display = 'none';
+
             let cachedData = null;
             try {
                 const cached = localStorage.getItem(CACHE_KEY);
                 if (cached) {
                     const { timestamp, data } = JSON.parse(cached);
-                    if (Date.now() - timestamp < CACHE_DURATION) {
-                        loading.innerHTML = '<p>...جاري التحميل من الذاكرة المؤقتة (فوري)...</p>';
+                    if ((Date.now() - timestamp) < CACHE_DURATION) {
+                        updateLoadingStatus('loading_cached');
                         cachedData = data;
+                        console.log("Using valid cached data.");
+                    } else {
+                        console.log("Cache expired.");
+                        localStorage.removeItem(CACHE_KEY);
                     }
                 }
             } catch (e) {
-                console.warn("فشل قراءة الذاكرة المؤقتة: ", e);
+                console.warn("Error reading cache: ", e);
                 localStorage.removeItem(CACHE_KEY);
             }
 
-            if (cachedData) {
-                await processData(cachedData.bootstrap, cachedData.fixtures);
+            if (cachedData && cachedData.bootstrap && cachedData.fixtures) {
+                setTimeout(() => {
+                    try {
+                        processData(cachedData.bootstrap, cachedData.fixtures);
+                    } catch (processingError) {
+                        displayError(processingError.message || 'Error processing cached data.');
+                    }
+                }, 50);
             } else {
+                console.log("Loading fresh data...");
                 await loadLiveFplData();
+            }
+
+            if (globalData.dataLoadState === 'loaded') {
+                const savedTeamId = localStorage.getItem(TEAM_ID_KEY);
+                const teamIdInput = document.getElementById('team-id-input');
+                if (savedTeamId && teamIdInput) {
+                    teamIdInput.value = savedTeamId;
+                }
             }
         };
 
-        async function loadLiveFplData() {
-            const loading = document.getElementById('loading-message');
-            try {
-                loading.innerHTML = '<p>...جاري تحميل بيانات اللاعبين (1/2)...</p>';
-                let response = await fetch(proxyUrl + encodeURIComponent(bootstrapUrl));
-                if (!response.ok) throw new Error(`Bootstrap API Error: ${response.statusText}`);
-                const bootstrapData = await response.json();
+        // --- Language ---
+        function setLanguage(lang) {
+            if (lang === currentLang) return;
+            currentLang = lang;
+            localStorage.setItem(LANG_KEY, lang);
+            applyLanguage();
+        }
 
-                const nextEvent = bootstrapData.events.find(event => event.is_next);
-                const nextGameweekId = nextEvent ? nextEvent.id : bootstrapData.events[0].id;
+        function applyLanguage() {
+            const lang = currentLang;
+            const dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = lang;
+            document.documentElement.dir = dir;
 
-                loading.innerHTML = `<p>...جاري تحميل ماتشات الجولة ${nextGameweekId} (2/2)...</p>`;
-                response = await fetch(proxyUrl + encodeURIComponent(fixturesUrl + nextGameweekId));
-                if (!response.ok) throw new Error(`Fixtures API Error: ${response.statusText}`);
-                const fixturesData = await response.json();
-                
-                try {
-                    const cacheData = { bootstrap: bootstrapData, fixtures: fixturesData };
-                    localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data: cacheData }));
-                } catch (e) {
-                    console.warn("فشل حفظ الذاكرة المؤقتة (Cache)، غالباً بسبب امتلاء الذاكرة: ", e);
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.getAttribute('data-translate');
+                const translation = translations[lang]?.[key];
+                if (translation !== undefined) {
+                    let gwSpanHTML = '';
+                    const gwSpan = el.querySelector('.current-gw');
+                    if (gwSpan) gwSpanHTML = gwSpan.outerHTML || '';
+
+                    let translatedText = translation;
+                    if (gwSpanHTML) {
+                        translatedText = translatedText.replace(/(GW)?<span class=['"]current-gw['"]><\/span>/i, gwSpanHTML);
+                    }
+                     el.innerHTML = translatedText;
                 }
+            });
+             document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-translate-placeholder');
+                 const translation = translations[lang]?.[key];
+                if (translation) {
+                   el.placeholder = translation;
+                }
+            });
 
-                await processData(bootstrapData, fixturesData);
+             const langArBtn = document.getElementById('lang-ar');
+             const langEnBtn = document.getElementById('lang-en');
+             if(langArBtn) langArBtn.classList.toggle('active', lang === 'ar');
+             if(langEnBtn) langEnBtn.classList.toggle('active', lang === 'en');
 
-            } catch (error) {
-                loading.innerHTML = `<p style="color:red;">!!! حدث خطأ فادح !!!<br>تأكد من اتصالك بالإنترنت وأعد تحميل الصفحة.<br>${error}</pre>`;
+             if (globalData.dataLoadState === 'loaded') {
+                 populateScoutList();
+                 populatePlayerSearch();
+                 const myTeamResults = document.getElementById('my-team-results');
+                 if(myTeamResults && myTeamResults.innerHTML.includes('table')) {
+                    fetchMyTeam(true); // Re-fetch silently
+                 }
+                 populateFDRTable();
+                 populateMarketLists();
+                 const modal = document.getElementById('prediction-card');
+                 const currentSelectedPlayerId = document.getElementById('player-select')?.value;
+                 if(modal && modal.style.display === 'block' && currentSelectedPlayerId) {
+                     showPrediction(currentSelectedPlayerId); // Re-render modal
+                 }
+             }
+        }
+
+        // --- Loading / UI State ---
+         function startLoadingTips() {
+            const tipElement = document.getElementById('fpl-tip');
+            if (!tipElement) { console.error("Tip element not found"); return; }
+            stopLoadingTips();
+            tipElement.style.opacity = 1;
+
+            let tipIndex = Math.floor(Math.random() * fplTips.length);
+
+            const setTip = () => {
+                 if (globalData.dataLoadState !== 'loading') { stopLoadingTips(); return; }
+                const currentTipElement = document.getElementById('fpl-tip');
+                if (!currentTipElement) { stopLoadingTips(); return; }
+
+                const tipKey = fplTips[tipIndex];
+                currentTipElement.style.opacity = 0;
+                setTimeout(() => {
+                    const checkTipElement = document.getElementById('fpl-tip');
+                    if (checkTipElement && globalData.dataLoadState === 'loading') {
+                        checkTipElement.textContent = `💡 ${translations[currentLang]?.[tipKey] || tipKey}`;
+                        checkTipElement.style.opacity = 1;
+                    }
+                }, 500);
+
+                tipIndex = (tipIndex + 1) % fplTips.length;
+            };
+
+            setTip();
+            globalData.tipInterval = setInterval(setTip, 5000);
+            console.log("Tip interval started.");
+        }
+
+        function stopLoadingTips() {
+            if (globalData.tipInterval) {
+                clearInterval(globalData.tipInterval);
+                globalData.tipInterval = null;
+                console.log("Tip interval stopped.");
             }
         }
 
-        async function processData(bootstrapData, fixturesData) {
-            const loading = document.getElementById('loading-message');
-            const select = document.getElementById('player-select');
-            loading.innerHTML = `<p>...جاري حساب E-Score لـ 700+ لاعب...</p>`;
-            
-            bootstrapData.teams.forEach(team => {
-                teamMap[team.id] = { name: team.short_name, difficulty: team.strength };
+        function updateLoadingStatus(messageKey) {
+            const statusEl = document.getElementById('loading-status');
+            if (statusEl) statusEl.textContent = translations[currentLang]?.[messageKey] || messageKey;
+        }
+
+        function displayError(errorMessage) {
+            stopLoadingTips();
+            globalData.dataLoadState = 'error';
+
+            const loadingContainer = document.getElementById('loading-container');
+            const mainContent = document.getElementById('main-content');
+            const errorContainer = document.getElementById('error-message-container');
+            const errorTitle = document.getElementById('error-message-title');
+            const errorDetail = document.getElementById('error-message-detail');
+            const spinner = document.getElementById('loading-spinner');
+            const tipElement = document.getElementById('fpl-tip');
+
+            if (loadingContainer) loadingContainer.classList.remove('hidden');
+            if (mainContent) mainContent.classList.add('hidden');
+            if (spinner) spinner.classList.add('hidden');
+            if (tipElement) tipElement.classList.add('hidden');
+
+            updateLoadingStatus('loading_error');
+
+             if (errorContainer && errorTitle && errorDetail) {
+                 errorTitle.textContent = translations[currentLang]?.loading_error || '!!! Critical Error !!!';
+                 // Provide specific CORS error message
+                 if (errorMessage.includes("CORS Error") || errorMessage.includes("Failed to fetch")) {
+                      errorDetail.textContent = translations[currentLang]?.error_cors_detail || "CORS Error: Cannot fetch directly from local file. Upload to a web host.";
+                 } else if (errorMessage.includes("timed out")) {
+                     errorDetail.textContent = translations[currentLang]?.error_timeout_detail || "Request timed out.";
+                 } else {
+                     errorDetail.textContent = errorMessage || translations[currentLang]?.error_generic_detail || 'Check connection.';
+                 }
+                 errorContainer.style.display = 'block';
+             }
+
+            disableTabs(true); // Keep tabs disabled on critical errors
+            console.error("Data loading/processing failed:", errorMessage);
+        }
+
+        function setupTabs() {
+             const tabsContainer = document.getElementById('main-tabs');
+             if (!tabsContainer) return;
+
+             // Use event delegation
+             tabsContainer.addEventListener('click', (event) => {
+                 const targetButton = event.target.closest('.tab-link');
+                 if (!targetButton || targetButton.disabled) return;
+
+                 const pageId = targetButton.id.replace('nav-', '') + '-page';
+                 showPage(pageId);
+
+                 tabsContainer.querySelectorAll('.tab-link').forEach(btn => btn.classList.remove('active'));
+                 targetButton.classList.add('active');
+             });
+
+            const fetchBtn = document.getElementById('fetch-team-btn');
+             if(fetchBtn) {
+                  // Ensure only one listener
+                  fetchBtn.replaceWith(fetchBtn.cloneNode(true));
+                  document.getElementById('fetch-team-btn').addEventListener('click', () => fetchMyTeam(false));
+             }
+        }
+
+        function disableTabs(disabled) {
+             document.querySelectorAll('.tab-link').forEach(btn => btn.disabled = disabled);
+        }
+
+        function showPage(pageId) {
+             document.querySelectorAll('.page').forEach(page => {
+                 if (page) {
+                     page.style.display = 'none';
+                     page.classList.remove('active');
+                 }
+             });
+            const pageToShow = document.getElementById(pageId);
+            if(pageToShow) {
+                pageToShow.style.display = 'block';
+                pageToShow.classList.add('active');
+            } else {
+                console.error(`Page with ID "${pageId}" not found. Falling back to scout.`);
+                const scoutPage = document.getElementById('scout-page');
+                const scoutNav = document.getElementById('nav-scout');
+                if(scoutPage) { scoutPage.style.display = 'block'; scoutPage.classList.add('active'); }
+                if(scoutNav) {
+                     document.querySelectorAll('.tab-link').forEach(btn => {btn.classList.remove('active'); btn.disabled = false;});
+                     scoutNav.classList.add('active');
+                }
+            }
+        }
+
+        // --- Data Loading (loadLiveFplData) - Direct Fetch Version ---
+        async function loadLiveFplData() {
+            const errorContainer = document.getElementById('error-message-container');
+             if (errorContainer) errorContainer.style.display = 'none';
+            disableTabs(true);
+            globalData.dataLoadState = 'loading';
+            startLoadingTips(); // Start tips
+
+            try {
+                updateLoadingStatus('loading_bootstrap');
+                const bootstrapResponse = await fetchWithTimeout(bootstrapUrl); // Fetch directly
+                globalData.bootstrapData = await bootstrapResponse.json();
+                if (!globalData.bootstrapData || !globalData.bootstrapData.elements) throw new Error("Invalid bootstrap data received.");
+                updateLoadingStatus('loading_fixtures'); // Update status
+
+                const fixturesResponse = await fetchWithTimeout(allFixturesUrl); // Fetch directly
+                globalData.fixturesData = await fixturesResponse.json();
+                 if (!globalData.fixturesData || !Array.isArray(globalData.fixturesData)) throw new Error("Invalid fixtures data received.");
+                updateLoadingStatus('loading_calculating'); // Indicate processing starts
+
+                // Try saving to cache AFTER successful fetches
+                try {
+                    const cacheData = { bootstrap: globalData.bootstrapData, fixtures: globalData.fixturesData };
+                    localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data: cacheData }));
+                    console.log("Data saved to cache.");
+                } catch (e) {
+                    console.warn("Error saving cache (Quota Exceeded?): ", e);
+                }
+
+                await processData(globalData.bootstrapData, globalData.fixturesData);
+
+            } catch (error) {
+                 displayError(error.message); // Display specific error
+            }
+        }
+  
+  async function processData(bootstrapData, allFixturesData) {
+            console.log("Processing data...");
+             updateLoadingStatus('loading_processing');
+
+            try {
+                // Clear old global data safely
+                Object.keys(globalData.predictions).forEach(key => delete globalData.predictions[key]);
+                Object.keys(globalData.teamMap).forEach(key => delete globalData.teamMap[key]);
+                Object.keys(globalData.playerMap).forEach(key => delete globalData.playerMap[key]);
+
+                // 1. Map Teams
+                bootstrapData.teams.forEach(team => {
+                    globalData.teamMap[team.id] = { name: team.short_name, name_full: team.name };
+                });
+
+                // 2. Find Next 5 Gameweeks
+                const nextEvent = bootstrapData.events.find(event => event.is_next);
+                globalData.nextGameweekId = nextEvent ? nextEvent.id : bootstrapData.events.find(e => e.id > 0 && !e.finished)?.id || 1;
+                const next5Gws = bootstrapData.events.filter(e => e.id >= globalData.nextGameweekId && e.id < globalData.nextGameweekId + 5).slice(0, 5);
+
+                // Update GW indicators universally
+                document.querySelectorAll('.current-gw').forEach(el => {
+                    if (el) el.textContent = `GW${globalData.nextGameweekId}`;
+                });
+                const fdrStartEl = document.getElementById('fdr-gw-start');
+                const fdrEndEl = document.getElementById('fdr-gw-end');
+                if (next5Gws.length > 0 && fdrStartEl && fdrEndEl) {
+                     fdrStartEl.textContent = `GW${next5Gws[0].id}`;
+                     fdrEndEl.textContent = `GW${next5Gws[next5Gws.length - 1].id}`;
+                } else if (fdrStartEl && fdrEndEl) {
+                     fdrStartEl.textContent = `GW${globalData.nextGameweekId}`;
+                     fdrEndEl.textContent = `GW${globalData.nextGameweekId}`;
+                }
+
+                // 3. Map All Fixtures
+                const teamFixtureMap = {};
+                bootstrapData.teams.forEach(t => teamFixtureMap[t.id] = {});
+                allFixturesData.forEach(fixture => {
+                     if (fixture.event === null || !globalData.teamMap[fixture.team_h] || !globalData.teamMap[fixture.team_a]) return;
+                    teamFixtureMap[fixture.team_h][fixture.event] = { opp: globalData.teamMap[fixture.team_a].name, diff: fixture.team_h_difficulty, home: true };
+                    teamFixtureMap[fixture.team_a][fixture.event] = { opp: globalData.teamMap[fixture.team_h].name, diff: fixture.team_a_difficulty, home: false };
+                });
+
+                // === 4. POPULATE FDR PAGE ===
+                populateFDRTable(next5Gws, teamFixtureMap);
+
+                // === 5. POPULATE MARKET PAGE ===
+                populateMarketLists(bootstrapData.elements);
+
+                // === 6. Process Players & Populate Scout/Search ===
+                let gk_list = [], def_list = [], mid_list = [], fwd_list = [];
+                let allPlayersForSelect = [];
+
+                bootstrapData.elements.forEach(player => {
+                    globalData.playerMap[player.id] = player;
+                    if (player.status !== 'a' || player.ep_next === null || player.minutes === 0) return;
+
+                    const playerId = player.id;
+                    const teamName = globalData.teamMap[player.team]?.name || 'N/A';
+                    const playerName = player.web_name;
+
+                    const ep_next = parseFloat(player.ep_next) || 0;
+                    const form = parseFloat(player.form) || 0;
+                    const ppg = parseFloat(player.points_per_game) || 0;
+
+                    let base_score = (ep_next * 0.5) + (form * 0.3) + (ppg * 0.2);
+                    let expert_bonuses = [];
+                    const fixture = teamFixtureMap[player.team]?.[globalData.nextGameweekId] || { opp: "N/A", diff: 3, home: true };
+
+                    // Apply bonuses
+                    if (player.penalties_order === 1) { base_score += 1.0; expert_bonuses.push({ key: "bonus_penalty", class: 'bonus' }); }
+                    if (player.direct_freekicks_order === 1) { base_score += 0.5; expert_bonuses.push({ key: "bonus_direct_fk", class: 'bonus' }); }
+                    if (player.corners_and_indirect_freekicks_order === 1) { base_score += 0.3; expert_bonuses.push({ key: "bonus_corners", class: 'bonus' }); }
+                    if (fixture.diff <= 2) { base_score += 0.5; expert_bonuses.push({ key: "bonus_easy_fixture", class: 'positive' }); }
+                    else if (fixture.diff >= 4) { base_score -= 0.5; expert_bonuses.push({ key: "bonus_hard_fixture", class: 'negative' }); }
+
+                    const playerPrice = player.now_cost / 10.0;
+                    const playerEntry = { id: playerId, name: playerName, team: teamName, score: base_score, price: playerPrice };
+
+                    // Add to positional lists
+                    if (player.element_type === 1) gk_list.push(playerEntry);
+                    else if (player.element_type === 2) def_list.push(playerEntry);
+                    else if (player.element_type === 3) mid_list.push(playerEntry);
+                    else if (player.element_type === 4) fwd_list.push(playerEntry);
+
+                    allPlayersForSelect.push({ id: playerId, name: playerName, team: teamName, price: playerPrice });
+
+                    // Store prediction data globally
+                    globalData.predictions[playerId] = {
+                        name: `${playerName} (${teamName})`,
+                        score: base_score,
+                        fixture_opponent: `${fixture.opp} ${fixture.home ? translations[currentLang]?.['(H)'] || '(H)' : translations[currentLang]?.['(A)'] || '(A)'}`,
+                        fixture_difficulty: fixture.diff,
+                        base_stats: [
+                            { key: "factor_fpl_official", value: ep_next.toFixed(1), class: 'positive' },
+                            { key: "factor_form", value: form, class: 'positive' },
+                            { key: "factor_ppg", value: ppg, class: 'positive' },
+                            { key: "factor_price", value: `${playerPrice} ${translations[currentLang]?.million || 'million'}`, class: 'neutral' },
+                        ],
+                        expert_factors: expert_bonuses
+                    };
+                }); // End player loop
+
+                // === 7. Populate UI elements ===
+                populateScoutList(gk_list, def_list, mid_list, fwd_list);
+                populatePlayerSearch(allPlayersForSelect);
+
+                // --- FINAL STEP: Show content, enable tabs ---
+                stopLoadingTips();
+                const loadingContainer = document.getElementById('loading-container');
+                const mainContent = document.getElementById('main-content');
+                if(loadingContainer) loadingContainer.classList.add('hidden');
+                if(mainContent) mainContent.classList.remove('hidden');
+
+                disableTabs(false); // Enable tabs
+
+                // Ensure scout page is shown first and tab is active reliably
+                showPage('scout-page');
+                document.querySelectorAll('.tab-link').forEach(btn => btn.classList.remove('active'));
+                const scoutNav = document.getElementById('nav-scout');
+                if (scoutNav) scoutNav.classList.add('active');
+
+                globalData.dataLoadState = 'loaded'; // Mark data as loaded
+                applyLanguage(); // Final language application
+                console.log("Data processing complete.");
+
+             } catch (processingError) {
+                 displayError(processingError.message || 'Error processing data.');
+             }
+        } // End processData function
+
+        // --- Populate Functions (Helper functions to fill UI lists/tables) ---
+        function populateFDRTable(next5Gws = [], teamFixtureMap = {}) {
+            const fdrHeader = document.getElementById('fdr-header-row');
+            const fdrBody = document.getElementById('fdr-table-body');
+            if (!fdrHeader || !fdrBody) { console.error("FDR table elements missing"); return; }
+
+            fdrHeader.innerHTML = `<th data-translate="fdr_team">${translations[currentLang]?.fdr_team || 'Team'}</th>`;
+            next5Gws.forEach(gw => {
+                fdrHeader.innerHTML += `<th>${gw.short_name || 'GW'+gw.id}</th>`;
             });
+            fdrBody.innerHTML = '';
+            if (Object.keys(globalData.teamMap).length === 0) return;
+            const sortedTeamIds = Object.keys(globalData.teamMap).sort((a, b) => globalData.teamMap[a].name_full.localeCompare(globalData.teamMap[b].name_full));
 
-            const fixtureMap = {};
-            fixturesData.forEach(fixture => {
-                fixtureMap[fixture.team_h] = { opponent: teamMap[fixture.team_a].name + " (H)", difficulty: fixture.team_h_difficulty };
-                fixtureMap[fixture.team_a] = { opponent: teamMap[fixture.team_h].name + " (A)", difficulty: fixture.team_a_difficulty };
+            sortedTeamIds.forEach(teamId => {
+                let rowHtml = `<tr><td>${globalData.teamMap[teamId].name_full}</td>`;
+                next5Gws.forEach(gw => {
+                    const fixture = teamFixtureMap[teamId]?.[gw.id];
+                    if (fixture) {
+                         const homeAway = fixture.home ? translations[currentLang]?.['(H)'] || '(H)' : translations[currentLang]?.['(A)'] || '(A)';
+                        rowHtml += `<td class="fdr-${fixture.diff}">${fixture.opp} ${homeAway}</td>`;
+                    } else {
+                        rowHtml += `<td>-</td>`;
+                    }
+                });
+                rowHtml += `</tr>`;
+                fdrBody.innerHTML += rowHtml;
             });
-            
-            let gk_list = [], def_list = [], mid_list = [], fwd_list = [];
-            let allPlayersForSelect = [];
+        }
 
-            bootstrapData.elements.forEach(player => {
-                if (player.status === 'u' || player.ep_next === null) return;
+        function populateMarketLists(allPlayers = globalData.playerMap ? Object.values(globalData.playerMap) : []) {
+             const risers = allPlayers.filter(p => p.transfers_in_event > 1000).sort((a, b) => b.transfers_in_event - a.transfers_in_event).slice(0, 5);
+            const fallers = allPlayers.filter(p => p.transfers_out_event > 1000).sort((a, b) => b.transfers_out_event - a.transfers_out_event).slice(0, 5);
 
-                const playerId = player.id;
-                const teamName = teamMap[player.team].name || 'N/A';
-                const playerName = player.web_name;
-                
-                const ep_next = parseFloat(player.ep_next) || 0;
-                const form = parseFloat(player.form) || 0;
-                const ppg = parseFloat(player.points_per_game) || 0;
+            const risersList = document.getElementById('risers-list');
+            if(risersList) {
+                risersList.innerHTML = '';
+                risers.forEach(p => {
+                    const teamName = globalData.teamMap[p.team]?.name || 'N/A';
+                    risersList.innerHTML += `<li>${p.web_name} (${teamName}) <span>+${(p.transfers_in_event/1000).toFixed(0)}k</span></li>`;
+                });
+                 if(risers.length === 0) risersList.innerHTML = `<li>(${translations[currentLang]?.no_data || 'No data'})</li>`;
+            }
 
-                let base_score = (ep_next * 0.5) + (form * 0.3) + (ppg * 0.2);
-                let expert_bonuses = [];
-                const fixture = fixtureMap[player.team] || { opponent: "N/A", difficulty: 3 };
+            const fallersList = document.getElementById('fallers-list');
+             if(fallersList) {
+                fallersList.innerHTML = '';
+                fallers.forEach(p => {
+                    const teamName = globalData.teamMap[p.team]?.name || 'N/A';
+                    fallersList.innerHTML += `<li>${p.web_name} (${teamName}) <span>-${(p.transfers_out_event/1000).toFixed(0)}k</span></li>`;
+                });
+                 if(fallers.length === 0) fallersList.innerHTML = `<li>(${translations[currentLang]?.no_data || 'No data'})</li>`;
+             }
+        }
 
-                if (player.penalties_order === 1) { base_score += 1.0; expert_bonuses.push({ text: "منفذ ضربات الجزاء الأول (+1.0)", class: 'bonus' }); }
-                if (player.direct_freekicks_order === 1) { base_score += 0.5; expert_bonuses.push({ text: "منفذ الضربات الحرة المباشرة (+0.5)", class: 'bonus' }); }
-                if (player.corners_and_indirect_freekicks_order === 1) { base_score += 0.3; expert_bonuses.push({ text: "منفذ الركنيات (+0.3)", class: 'bonus' }); }
-                if (fixture.difficulty <= 2) { base_score += 0.5; expert_bonuses.push({ text: "مباراة سهلة (+0.5)", class: 'positive' }); }
-                else if (fixture.difficulty >= 4) { base_score -= 0.5; expert_bonuses.push({ text: "مباراة صعبة (-0.5)", class: 'negative' }); }
-
-                const playerPrice = player.now_cost / 10.0;
-                const playerEntry = { id: playerId, name: playerName, team: teamName, score: base_score, price: playerPrice };
-
-                if (player.element_type === 1) gk_list.push(playerEntry);
-                else if (player.element_type === 2) def_list.push(playerEntry);
-                else if (player.element_type === 3) mid_list.push(playerEntry);
-                else if (player.element_type === 4) fwd_list.push(playerEntry);
-
-                allPlayersForSelect.push({ id: playerId, name: playerName, team: teamName, price: playerPrice });
-
-                predictions[playerId] = {
-                    name: `${playerName} (${teamName})`,
-                    score: base_score.toFixed(1),
-                    fixture_opponent: fixture.opponent,
-                    fixture_difficulty: fixture.difficulty,
-                    base_stats: [
-                        { text: `توقع FPL الرسمي: ${ep_next}`, class: 'positive' },
-                        { text: `الفورمة الحالية: ${form}`, class: 'positive' },
-                        { text: `متوسط نقاط الموسم: ${ppg}`, class: 'positive' },
-                        { text: `السعر: ${playerPrice} مليون`, class: 'neutral' }
-                    ],
-                    expert_factors: expert_bonuses
-                };
-            });
+        function populateScoutList(gk_list = [], def_list = [], mid_list = [], fwd_list = []) {
+             if (gk_list.length === 0 && def_list.length === 0 && Object.keys(globalData.predictions).length > 0) {
+                 Object.values(globalData.playerMap).forEach(player => {
+                     const prediction = globalData.predictions[player.id];
+                     if (prediction && player.status === 'a' && player.minutes > 0) {
+                         const playerEntry = { id: player.id, name: player.web_name, team: globalData.teamMap[player.team]?.name || 'N/A', score: prediction.score };
+                         if (player.element_type === 1) gk_list.push(playerEntry);
+                         else if (player.element_type === 2) def_list.push(playerEntry);
+                         else if (player.element_type === 3) mid_list.push(playerEntry);
+                         else if (player.element_type === 4) fwd_list.push(playerEntry);
+                     }
+                 });
+            }
 
             const populateList = (listId, players, count) => {
                 players.sort((a, b) => b.score - a.score);
                 const listEl = document.getElementById(listId);
-                listEl.innerHTML = `<h3>${listEl.querySelector('h3').innerHTML}</h3>`;
+                 if (!listEl) return;
+                 const titleEl = listEl.querySelector('h3');
+                 listEl.innerHTML = '';
+                 if (titleEl) listEl.appendChild(titleEl.cloneNode(true));
+
                 const topPlayers = players.slice(0, count);
                 topPlayers.forEach(player => {
-                    const li = document.createElement('li');
-                    li.innerHTML = `<span>${player.name} (${player.team})</span> <strong>${player.score.toFixed(1)}</strong>`;
-                    listEl.appendChild(li);
+                    const score = typeof player.score === 'number' ? player.score.toFixed(1) : 'N/A';
+                    listEl.innerHTML += `<li><span>${player.name} (${player.team})</span> <strong>${score}</strong></li>`;
                 });
+                 if(topPlayers.length === 0) listEl.innerHTML += `<li>(${translations[currentLang]?.no_data || 'No players found'})</li>`;
             };
-            
+
             populateList('top-gk-list', gk_list, 2);
             populateList('top-def-list', def_list, 5);
             populateList('top-mid-list', mid_list, 5);
             populateList('top-fwd-list', fwd_list, 3);
-
-            select.innerHTML = '<option value="">-- اختار اسم اللاعب --</option>';
-            allPlayersForSelect.sort((a, b) => a.name.localeCompare(b.name));
-            allPlayersForSelect.forEach(player => {
-                const option = document.createElement('option');
-                option.value = player.id;
-                option.textContent = `${player.name} (${player.team}) - ${player.price}م`;
-                select.appendChild(option);
-            });
-
-            loading.style.display = 'none';
-            document.getElementById('scout-container').style.display = 'block';
-            document.getElementById('select-label').style.display = 'block';
-            select.style.display = 'block';
         }
 
-        function showPrediction() {
+        function populatePlayerSearch(allPlayersForSelect = null) {
+             const select = document.getElementById('player-select');
+             if(!select) return;
+
+             if (!allPlayersForSelect) {
+                 allPlayersForSelect = Object.values(globalData.playerMap)
+                    .filter(p => globalData.predictions[p.id])
+                    .map(p => ({ id: p.id, name: p.web_name, team: globalData.teamMap[p.team]?.name || 'N/A', price: p.now_cost / 10.0 }));
+             }
+
+            select.innerHTML = `<option value="" data-translate="search_option_default">${translations[currentLang]?.search_option_default || '-- Select Player --'}</option>`;
+            allPlayersForSelect.sort((a, b) => a.name.localeCompare(b.name));
+             const millionShort = translations[currentLang]?.million_short || 'm';
+            allPlayersForSelect.forEach(player => {
+                select.innerHTML += `<option value="${player.id}">${player.name} (${player.team}) - ${player.price}${millionShort}</option>`;
+            });
+        }
+
+        // --- Fetch My Team (Stable with Error Handling) ---
+        async function fetchMyTeam(silent = false) {
+            const teamIdInput = document.getElementById('team-id-input');
+            const resultsDiv = document.getElementById('my-team-results');
+            if (!teamIdInput || !resultsDiv) return;
+            const teamId = teamIdInput.value;
+
+            if (!teamId) {
+                resultsDiv.innerHTML = `<p style="color:var(--red-fdr);">${translations[currentLang]?.my_team_error_no_id || 'Enter ID.'}</p>`;
+                return;
+            }
+             if(!silent) resultsDiv.innerHTML = translations[currentLang]?.my_team_loading || '<p>...Loading...</p>';
+
+            localStorage.setItem(TEAM_ID_KEY, teamId);
+
+            try {
+                let teamName = `${translations[currentLang]?.team || 'Team'} ${teamId}`;
+                try {
+                    const entryUrl = `${proxyUrl}${encodeURIComponent(myTeamEntryUrl(teamId))}`;
+                    const responseEntry = await fetchWithTimeout(entryUrl, 10000);
+                    if (responseEntry.ok) {
+                         const entryData = await responseEntry.json();
+                         teamName = entryData.name;
+                    }
+                } catch (e) { console.warn("Could not fetch team name:", e); }
+
+                const picksUrl = `${proxyUrl}${encodeURIComponent(myTeamPicksUrl(teamId, globalData.nextGameweekId))}`;
+                const response = await fetchWithTimeout(picksUrl);
+                const picksData = await response.json();
+
+                if (!picksData || !picksData.picks) {
+                    throw new Error(translations[currentLang]?.my_team_error_fetch.replace('{gw}', globalData.nextGameweekId) || 'Invalid picks data.');
+                }
+
+                let startingXI = [], bench = [], totalExpectedScore = 0;
+                let weakestLink = { score: 999, id: null, name: 'N/A' };
+
+                picksData.picks.forEach(pick => {
+                    const playerPrediction = globalData.predictions[pick.element];
+                    const playerDetails = globalData.playerMap[pick.element];
+
+                    if (playerPrediction && playerDetails) {
+                        const score = playerPrediction.score;
+                        const playerData = { name: playerPrediction.name, opponent: playerPrediction.fixture_opponent, score: score, is_captain: pick.is_captain, is_vice: pick.is_vice_captain };
+                        if (pick.position <= 11) {
+                            let score_with_captaincy = score * (pick.is_captain ? 2 : 1);
+                            totalExpectedScore += score_with_captaincy;
+                            startingXI.push(playerData);
+                            if (score_with_captaincy < weakestLink.score) weakestLink = { score: score_with_captaincy, id: pick.element, name: playerPrediction.name };
+                        } else {
+                            bench.push({ ...playerData, order: pick.position - 11 });
+                        }
+                    } else {
+                         const missingPlayerName = playerDetails ? `${playerDetails.web_name} (${globalData.teamMap[playerDetails.team]?.name || 'N/A'})` : `ID: ${pick.element}`;
+                         const missingData = { name: missingPlayerName, opponent: 'N/A', score: 0, is_captain: pick.is_captain, is_vice: pick.is_vice_captain };
+                          if (pick.position <= 11) startingXI.push(missingData); else bench.push({ ...missingData, order: pick.position - 11 });
+                          console.warn(`Missing prediction data for player ID in picks: ${pick.element}`);
+                    }
+                });
+
+                bench.sort((a, b) => a.order - b.order);
+
+                let html = `<h2>${teamName} (GW${globalData.nextGameweekId})</h2>`;
+                 const headerPlayer = translations[currentLang]?.my_team_table_header_player || 'Player';
+                 const headerOpponent = translations[currentLang]?.my_team_table_header_opponent || 'Opponent';
+                 const headerEscore = translations[currentLang]?.my_team_table_header_escore || 'E-Score';
+                html += `<table><thead><tr><th>${headerPlayer}</th><th>${headerOpponent}</th><th>${headerEscore}</th></tr></thead><tbody>`;
+
+                startingXI.forEach(p => {
+                    let cap = p.is_captain ? ' (C)' : (p.is_vice ? ' (V)' : '');
+                    let weakClass = (p.name === weakestLink.name && weakestLink.score < 999) ? 'class="weakest-link"' : '';
+                    let scoreDisplay = typeof p.score === 'number' ? p.score.toFixed(1) : '0.0';
+                     if (p.is_captain && typeof p.score === 'number') scoreDisplay = `<strong>${(p.score * 2).toFixed(1)}</strong> (${p.score.toFixed(1)})`;
+                    html += `<tr ${weakClass}><td>${p.name}${cap}</td><td>${p.opponent}</td><td>${scoreDisplay}</td></tr>`;
+                });
+
+                 const benchHeader = translations[currentLang]?.my_team_bench_header || '--- Substitutes ---';
+                html += `<tr><td colspan="3" style="background:#2a2a2a; color:#aaa; font-size:12px; padding: 5px;">${benchHeader}</td></tr>`;
+
+                bench.forEach(p => {
+                     let scoreDisplay = typeof p.score === 'number' ? p.score.toFixed(1) : '0.0';
+                    html += `<tr><td>${p.order}. ${p.name}</td><td>${p.opponent}</td><td>${scoreDisplay}</td></tr>`;
+                });
+
+                html += '</tbody></table>';
+
+                 const totalLabel = translations[currentLang]?.my_team_summary_total || 'Total Expected Points:';
+                 const weakestLabel = translations[currentLang]?.my_team_summary_weakest || 'Weakest Link:';
+                 const weakestScoreDisplay = typeof weakestLink.score === 'number' ? weakestLink.score.toFixed(1) : 'N/A';
+                html += `<div id="team-summary">
+                            <h3>${totalLabel} ${totalExpectedScore.toFixed(1)}</h3>
+                            <p>${weakestLabel} <strong>${weakestLink.name} (${weakestScoreDisplay})</strong></p>
+                         </div>`;
+
+                resultsDiv.innerHTML = html;
+
+            } catch (error) {
+                console.error("Error fetching my team:", error);
+                resultsDiv.innerHTML = `<p style="color:var(--red-fdr);">!!! ${translations[currentLang]?.error || 'Error'} !!!<br>${error.message}</p>`;
+            }
+        }
+
+        function showPrediction(playerId = null) {
             const select = document.getElementById('player-select');
             const card = document.getElementById('prediction-card');
             const overlay = document.getElementById('modal-overlay');
-            const selectedKey = select.value;
+            const selectedKey = playerId || select?.value;
 
-            if (!selectedKey) { closeModal(); return; }
-            
-            const player = predictions[selectedKey];
-            
-            card.querySelector('#player-name').textContent = player.name;
-            card.querySelector('#player-score').textContent = player.score;
-            card.querySelector('#fixture-title').textContent = `الماتش القادم: ${player.fixture_opponent} (صعوبة: ${player.fixture_difficulty})`;
+            if (!selectedKey || !card || !overlay) { closeModal(); return; }
 
-            const list = card.querySelector('#factor-list');
-            list.innerHTML = ''; 
-            
-            player.base_stats.forEach(factor => {
-                const li = document.createElement('li');
-                li.className = factor.class;
-                li.textContent = factor.text;
-                list.appendChild(li);
-            });
+            const player = globalData.predictions[selectedKey];
+             if (!player) { closeModal(); return; }
 
-            if (player.expert_factors.length > 0) {
-                 const li_title = document.createElement('li');
-                 li_title.innerHTML = '<b>--- مكافآت الخبير ---</b>';
-                 li_title.style.paddingRight = '0';
-                 list.appendChild(li_title);
+            card.innerHTML = `
+                <button class="close-button" onclick="closeModal()">&times;</button>
+                <div class="card-header">
+                    <span class="score">${player.score ? player.score.toFixed(1) : '0.0'}</span>
+                    <h2>${player.name || 'Unknown Player'}</h2>
+                </div>
+                <div class="factors">
+                    <h3>${translations[currentLang]?.modal_fixture_title || 'Next Match:'} ${player.fixture_opponent || 'N/A'} (${translations[currentLang]?.modal_difficulty || 'Difficulty'}: ${player.fixture_difficulty ?? 'N/A'})</h3>
+                    <ul class="factor-list"></ul>
+                </div>`;
 
+            const list = card.querySelector('.factor-list');
+            if (!list) return;
+
+            if (player.base_stats && Array.isArray(player.base_stats)) {
+                player.base_stats.forEach(factor => {
+                    const label = translations[currentLang]?.[factor.key] || factor.key.replace('factor_', '');
+                    const valueDisplay = factor.value ?? 'N/A';
+                    list.innerHTML += `<li class="${factor.class || 'neutral'}">${label} ${valueDisplay}</li>`;
+                });
+            }
+
+            if (player.expert_factors && player.expert_factors.length > 0) {
+                 list.innerHTML += `<li style="padding-right:0; margin-top: 10px; color: var(--primary-color);"><b>--- ${translations[currentLang]?.modal_expert_bonuses || 'Expert Bonuses'} ---</b></li>`;
                 player.expert_factors.forEach(factor => {
-                    const li = document.createElement('li');
-                    li.className = factor.class;
-                    li.textContent = factor.text;
-                    list.appendChild(li);
+                     const label = translations[currentLang]?.[factor.key] || factor.key.replace('bonus_', '');
+                    list.innerHTML += `<li class="${factor.class || 'neutral'}">${label}</li>`;
                 });
             }
 
             card.style.display = 'block';
             overlay.style.display = 'block';
+            overlay.onclick = closeModal;
         }
 
         function closeModal() {
-            document.getElementById('prediction-card').style.display = 'none';
-            document.getElementById('modal-overlay').style.display = 'none';
-            document.getElementById('player-select').value = '';
+            const card = document.getElementById('prediction-card');
+            const overlay = document.getElementById('modal-overlay');
+            const select = document.getElementById('player-select');
+            if(card) card.style.display = 'none';
+            if(overlay) overlay.style.display = 'none';
+            if(select) select.value = '';
         }
+
+        function clearCacheAndReload() {
+            try {
+                localStorage.removeItem(CACHE_KEY);
+                localStorage.removeItem(LANG_KEY);
+                localStorage.removeItem(TEAM_ID_KEY);
+                alert(translations[currentLang]?.cache_cleared_message || "Cache cleared.");
+                window.location.reload();
+            } catch (e) {
+                console.error("Error clearing cache:", e);
+                alert("Could not clear cache.");
+            }
+        }
+
     </script>
 </body>
 </html>
